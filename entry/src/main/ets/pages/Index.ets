@@ -7,9 +7,9 @@ import { ConnectionDetails,
 struct Index {
   private networkService: NetworkConnectionService = NetworkConnectionService.getInstance();
   private isInitialized: boolean = false;
-  private connectionType: ConnectionType = ConnectionType.UNKNOWN;
+  @State connectionType: ConnectionType = ConnectionType.UNKNOWN;
   @State connectionStatus: ConnectionStatus = ConnectionStatus.CHECKING;
-  private connectionMessage: string = 'Checking';
+  @State connectionMessage: string = 'Checking';
   private isNetworkAccessible: boolean = false;
   private hasWifi: boolean = false;
   private hasCellular: boolean = false;
@@ -55,11 +55,51 @@ struct Index {
   }
   build() {
     Column() {
-      Text(this.connectionStatus)
-        .fontSize(11)
-        .fontWeight(FontWeight.Bold)
+      if (this.connectionStatus === ConnectionStatus.CHECKING) {
+        LoadingProgress()
+          .width(40)
+          .height(40)
+          .color(Color.White)
+        Text('Checking Status...')
+          .fontSize(11)
+          .fontWeight(FontWeight.Normal)
+          .fontColor(Color.Gray)
+          .margin({ top: 8 })
+      } else {
+        Text(this.connectionStatus)
+          .fontSize(16)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(this.connectionStatus === ConnectionStatus.CONNECTED ? Color.Green : Color.Red)
+          .margin({ bottom: 4 })
+
+        if (this.connectionStatus === ConnectionStatus.CONNECTED) {
+          Text(`via ${this.connectionType}`)
+            .fontSize(12)
+            .fontColor(Color.White)
+            .margin({ bottom: 4 })
+        }
+
+        Text(this.connectionMessage)
+          .fontSize(10)
+          .fontColor(Color.Gray)
+          .textAlign(TextAlign.Center)
+          .padding({ left: 16, right: 16 })
+        Text('Tap to refresh')
+          .fontSize(10)
+          .fontColor(Color.Gray)
+          .margin({ top: 12 })
+          .opacity(0.6)
+      }
     }
     .height('100%')
-    .width('100%').alignItems(HorizontalAlign.Center).justifyContent(FlexAlign.Center)
+    .width('100%')
+    .alignItems(HorizontalAlign.Center)
+    .justifyContent(FlexAlign.Center)
+    .onClick(() => {
+      this.connectionStatus = ConnectionStatus.CHECKING;
+      setTimeout(() => {
+        this.checkConnection();
+      }, 500); // Small delay to let user see loading UI
+    })
   }
 }
